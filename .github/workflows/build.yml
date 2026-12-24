@@ -38,11 +38,6 @@ jobs:
         run: ./gradlew ${{ matrix.tasks }} --no-daemon --stacktrace
         shell: bash
 
-      - name: Debug file list
-        if: always()
-        run: find build -type f | head -60
-        shell: bash
-
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
