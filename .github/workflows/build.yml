@@ -1,38 +1,52 @@
 name: Build Launchers
 
 on:
-  push:
-    tags: [ "v*" ]
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
-            tasks: packageMsi,packageExe
+            tasks: packageMsi packageExe
           - os: ubuntu-latest
-            tasks: packageDeb,packageRpm
-          - os: macos-latest
-            tasks: packageDmg
+            tasks: packageDeb packageRpm
           - os: macos-13
             tasks: packageDmg
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
+          architecture: x64
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+        shell: bash
+
       - uses: gradle/actions/setup-gradle@v4
-      - run: gradle ${{ matrix.tasks }} --no-daemon
-      - uses: actions/upload-artifact@v4
+
+      - name: Build
+        run: ./gradlew ${{ matrix.tasks }} --no-daemon --stacktrace
+        shell: bash
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
         with:
           name: launcher-${{ matrix.os }}
           path: |
-            build/compose/binaries/main/**/*.msi
-            build/compose/binaries/main/**/*.exe
-            build/compose/binaries/main/**/*.dmg
-            build/compose/binaries/main/**/*.deb
-            build/compose/binaries/main/**/*.rpm
+            build/compose/binaries/main/app/*.msi
+            build/compose/binaries/main/app/*.exe
+            build/compose/binaries/main/app/*.deb
+            build/compose/binaries/main/app/*.rpm
+            build/compose/binaries/main/app/*.dmg
+            build/compose/binaries/main-main/app/*
+          if-no-files-found: error
