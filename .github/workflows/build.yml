@@ -49,3 +49,34 @@ jobs:
             build/compose/binaries/main/**/*.rpm
             build/compose/binaries/main/**/*.dmg
           if-no-files-found: error
+
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          architecture: x64
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Собираю app-image
+        run: ./gradlew createDistributable --no-daemon
+        shell: bash
+
+      - name: Ставлю Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Собираю установщик
+        run: '&"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" setup.iss'
+
+      - name: Готовый установщик
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: installer/*.exe
+          if-no-files-found: error
