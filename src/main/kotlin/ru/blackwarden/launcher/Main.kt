@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
@@ -54,6 +55,7 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import androidx.compose.ui.graphics.painter.BitmapPainter
 
 // ================= ПАЛИТРА СЕРВЕРА =================
 object C {
@@ -818,10 +820,25 @@ fun main() = application {
     val vm = remember { AppVM() }
     LaunchedEffect(Unit) { vm.start() }
 
-    Window(onCloseRequest = ::exitApplication, title = "BlackWarden Launcher") {
+    val icon = remember {
+        try {
+            val bytes = App::class.java.getResource("/server-icon.png")?.readBytes()
+                ?: return@remember null
+            BitmapPainter(SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap())
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    Window(
+        onCloseRequest = ::exitApplication,
+        title = "BlackWarden Launcher",
+        icon = icon
+    ) {
         AppScreen(vm)
     }
 }
+
 
 @Composable
 fun AppScreen(vm: AppVM) {

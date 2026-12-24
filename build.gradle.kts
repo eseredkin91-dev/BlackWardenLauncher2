@@ -25,6 +25,27 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "ru.blackwarden.launcher.MainKt"
+        compose.desktop {
+            application {
+                mainClass = "ru.blackwarden.launcher.MainKt"
+
+                nativeDistributions {
+                    targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Dmg)
+                    packageName = "BlackWardenLauncher"
+                    packageVersion = "1.0.0"
+
+                    windows {
+                        iconFile.set(project.file("src/main/resources/icon.ico"))
+                    }
+                    linux {
+                        iconFile.set(project.file("src/main/resources/icon.png"))
+                    }
+                    macOS {
+                        iconFile.set(project.file("src/main/resources/icon.icns"))
+                    }
+                }
+            }
+        }
 
         nativeDistributions {
             targetFormats(
