@@ -43,10 +43,10 @@ jobs:
         with:
           name: launcher-${{ matrix.os }}
           path: |
-            build/compose/binaries/main/app/*.msi
-            build/compose/binaries/main/app/*.exe
+            build/compose/binaries/main/msi/*.msi
+            build/compose/binaries/main/exe/*.exe
             build/compose/binaries/main/app/*.deb
             build/compose/binaries/main/app/*.rpm
-            build/compose/binaries/main/app/*.dmg
-            build/compose/binaries/main-main/app/*
+            build/compose/binaries/main/dmg/*.dmg
           if-no-files-found: error
+
