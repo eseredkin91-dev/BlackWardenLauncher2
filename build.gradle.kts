@@ -37,7 +37,7 @@ compose.desktop {
 
             packageName = "BlackWardenLauncher"
             // только цифры и точки, без букв и дефисов (требование jpackage)
-            packageVersion = "1.0.0"
+            packageVersion = "1.0.1"
             vendor = "BlackWarden"
             description = "BlackWarden Launcher"
 
